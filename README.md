@@ -81,7 +81,8 @@ Inngest dashboard: http://localhost:8288
 
 ## Verify Phase 1
 
-Open the frontend and click Test Inngest.
+Open http://localhost:3001/setup and click Test Inngest.
+
 The API returns 202 when the event is accepted.
 
 In the Inngest dashboard, confirm that setup-check completes its
@@ -97,11 +98,37 @@ verify-setup step.
 | src/inngest | Background functions and client |
 | src/lib/llm | Server-side model client |
 
+## Visual editor — Phase 2
+
+Open http://localhost:3001.
+
+- Add decision nodes and edit their names and yes/no questions.
+- Drag nodes to arrange the graph.
+- Connect a green YES or red NO output to another node's top input.
+- Select an edge and press Delete or Backspace to remove it.
+- Use a node's Delete button to remove it and its connected edges.
+- The Start node is the fixed entry point.
+- Each answer can have one outgoing connection.
+- Connections that create cycles are rejected.
+- This demo supports up to 20 nodes.
+
+Save locally stores one workflow in this browser's localStorage.
+After refreshing, click Load saved to restore it.
+
+The saved data contains node IDs, titles, prompts, positions,
+YES/NO connections, and viewport. Saved data is validated before loading.
+Blank prompts are allowed while drafting; execution validation comes
+in Phase 3.
+
+Graph helpers and the saved format are defined in
+src/lib/workflow/graph.js.
+
 ## Current progress
 
-Phase 1 configures the frontend, canvas, model client, and local
-background execution.
+Completed:
+- Phase 1: project setup and local Inngest execution.
+- Phase 2: interactive graph editor and local persistence.
 
-Phase 2 adds editable prompts and YES/NO connections.
-Phase 3 executes the graph using model decisions.
-Phase 4 adds execution visibility and usability improvements.
+Next:
+- Phase 3: run model decisions through Inngest.
+- Phase 4: execution visibility and usability improvements.
