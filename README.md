@@ -123,6 +123,57 @@ in Phase 3.
 Graph helpers and the saved format are defined in
 src/lib/workflow/graph.js.
 
+
+## Execution — Phase 3
+
+Enter a message in the editor and click Run workflow.
+
+The frontend submits a graph snapshot and input to
+POST /api/workflows/runs. The API validates both before sending
+workflow/run.requested to Inngest.
+
+Each visited node runs as a named Inngest step:
+decision-<node-id>.
+
+The model must return exactly YES or NO after trimming whitespace.
+Invalid output fails the step.
+
+The executor follows the edge whose answer matches the decision.
+When that answer has no outgoing edge, execution finishes.
+
+The completed Inngest output contains:
+- workflowRunId
+- executionOrder
+- trace with each visited node's question and answer
+
+Inspect execute-workflow in the local Inngest dashboard:
+http://localhost:8288
+
+Example inputs for the default graph:
+
+Support:
+"I was charged twice for my subscription. Please help me get a refund."
+
+Expected path: start → support.
+
+Sales:
+"I would like to buy a subscription for my company. Can you share pricing?"
+
+Expected path: start → sales.
+
+The graph is validated again by the Inngest function.
+Each run uses the graph snapshot submitted with its event.
+
+Model calls have a 30-second timeout.
+OpenAI SDK and Inngest automatic retries are explicitly disabled.
+The workflow supports at most 20 visited nodes.
+
+The common model instructions are versioned in
+prompts/decision-v1.md. Questions and input are JSON-encoded
+in a separate user message.
+
+Live frontend execution feedback is planned for Phase 4.
+
 ## Current progress
 
 Completed:

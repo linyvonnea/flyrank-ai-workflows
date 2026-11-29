@@ -13,6 +13,7 @@ import {
 } from "@xyflow/react";
 import { Button } from "@/components/ui/button";
 import DecisionNode from "./decision-node";
+import RunPanel from "./run-panel";
 import {
   STORAGE_KEY,
   MAX_NODES,
@@ -191,6 +192,16 @@ export default function WorkflowEditor() {
       >
         {message}
       </p>
+            <RunPanel
+        ready={Boolean(flow)}
+        getWorkflow={() =>
+          serializeWorkflow(
+            nodes,
+            edges,
+            flow.getViewport()
+          )
+        }
+      />
 
       <div
         ref={canvasRef}
