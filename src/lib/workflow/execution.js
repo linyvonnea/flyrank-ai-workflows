@@ -4,6 +4,15 @@ import {
   serializeWorkflow,
 } from "./graph";
 
+export function isWorkflowRunId(value) {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      value
+    )
+  );
+}
+
 export function prepareExecution(payload) {
   if (
     typeof payload?.input !== "string" ||
@@ -20,8 +29,7 @@ export function prepareExecution(payload) {
   for (const node of graph.nodes) {
     if (!node.data.prompt.trim()) {
       throw new Error(
-        "Write a question for node: " +
-        (node.data.title || node.id)
+        "Write a question for node: " + (node.data.title || node.id)
       );
     }
   }
@@ -41,6 +49,7 @@ export async function traverseWorkflow({
   input,
   step,
   decide,
+  publish = async () => null,
 }) {
   const nodeMap = new Map(
     workflow.nodes.map((node) => [node.id, node])
@@ -48,13 +57,11 @@ export async function traverseWorkflow({
 
   const visited = new Set();
   const trace = [];
+
   let currentId = workflow.startNodeId;
 
   while (currentId) {
-    if (
-      visited.has(currentId) ||
-      trace.length >= MAX_NODES
-    ) {
+    if (visited.has(currentId) || trace.length >= MAX_NODES) {
       throw new Error(
         "Workflow traversal exceeded its limit or revisited a node."
       );
@@ -63,25 +70,24 @@ export async function traverseWorkflow({
     const node = nodeMap.get(currentId);
 
     if (!node) {
-      throw new Error(
-        "Workflow node not found: " + currentId
-      );
+      throw new Error("Workflow node not found: " + currentId);
     }
 
     visited.add(currentId);
 
+    await publish("active-" + node.id, {
+      status: "running",
+      activeNodeId: node.id,
+      trace: [...trace],
+    });
+
     const answer = await step.run(
       "decision-" + node.id,
       async () => {
-        const value = await decide(
-          node.data.prompt,
-          input
-        );
+        const value = await decide(node.data.prompt, input);
 
         if (!["YES", "NO"].includes(value)) {
-          throw new Error(
-            "The decision must be YES or NO."
-          );
+          throw new Error("The decision must be YES or NO.");
         }
 
         return value;
@@ -89,9 +95,7 @@ export async function traverseWorkflow({
     );
 
     if (!["YES", "NO"].includes(answer)) {
-      throw new Error(
-        "A saved step contains an invalid decision."
-      );
+      throw new Error("A saved step contains an invalid decision.");
     }
 
     trace.push({
@@ -100,6 +104,12 @@ export async function traverseWorkflow({
       title: node.data.title || node.id,
       question: node.data.prompt,
       answer,
+    });
+
+    await publish("result-" + node.id, {
+      status: "running",
+      activeNodeId: null,
+      trace: [...trace],
     });
 
     const nextEdge = workflow.edges.find(

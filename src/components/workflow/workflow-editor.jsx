@@ -14,6 +14,8 @@ import {
 import { Button } from "@/components/ui/button";
 import DecisionNode from "./decision-node";
 import RunPanel from "./run-panel";
+import WorkflowFileControls from "./workflow-file-controls";
+
 import {
   STORAGE_KEY,
   MAX_NODES,
@@ -192,7 +194,23 @@ export default function WorkflowEditor() {
       >
         {message}
       </p>
-            <RunPanel
+        <WorkflowFileControls
+        ready={Boolean(flow)}
+        getWorkflow={() =>
+            serializeWorkflow(
+            nodes,
+            edges,
+            flow.getViewport()
+            )
+        }
+        onLoad={(restored) => {
+            setNodes(restored.nodes);
+            setEdges(restored.edges);
+            flow.setViewport(restored.viewport);
+            setMessage("Imported workflow loaded into the editor.");
+        }}
+        />
+    <RunPanel
         ready={Boolean(flow)}
         getWorkflow={() =>
           serializeWorkflow(

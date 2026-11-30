@@ -174,6 +174,45 @@ in a separate user message.
 
 Live frontend execution feedback is planned for Phase 4.
 
+
+## Phase 4: execution visibility and workflow files
+
+Implemented:
+- Live execution state on a separate React Flow snapshot.
+- An ordered execution log with each node's YES/NO answer.
+- Animated edges leading to the active node.
+- Workflow JSON export and validated import.
+- Visible connection, submission, and execution errors.
+
+### Run a workflow
+
+1. Start Next.js on port 3001 and the Inngest dev server.
+2. Open http://localhost:3001.
+3. Enter a message and click Connect live updates.
+4. Wait for Connection: open, then click Run workflow.
+5. Inspect the execution snapshot and ordered log.
+
+The execution snapshot captures the graph and input at submission.
+Later editor changes do not alter that run.
+
+### Workflow files
+
+Export JSON downloads the current graph and viewport.
+Import JSON validates the file before replacing the editor state.
+Use Save locally after importing to retain it in this browser.
+
+### Limitations
+
+Live updates are not a persistent browser history. Keep the page
+open; use the Inngest dashboard for full execution details.
+A disconnected viewer can miss updates.
+
+This is a local development demo. Public hosting would require
+authentication and ownership checks for execution requests and
+realtime subscription tokens.
+
+
+
 ## Current progress
 
 Completed:
